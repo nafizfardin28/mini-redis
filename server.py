@@ -28,10 +28,8 @@ class Server(object):
             'MSET': self.mset}
 
     def connection_handler(self, conn, address):
-        # Convert "conn" (a socket object) into a file-like object.
         socket_file = conn.makefile('rwb')
 
-        # Process client requests until the client disconnects.
         while True:
             try:
                 data = self._protocol.handle_request(socket_file)
@@ -46,8 +44,6 @@ class Server(object):
             self._protocol.write_response(socket_file, resp)
 
     def get_response(self, data):
-        # Unpack the data sent by the client, execute the command they
-        # specified, and return the result to be written back.
         if not isinstance(data, list):
             try:
                 data = data.split()
@@ -59,8 +55,6 @@ class Server(object):
 
         command = data[0]
         if isinstance(command, bytes):
-            # The protocol layer hands back raw bytes for bulk strings;
-            # our dispatch table is keyed with plain str, so decode first.
             command = command.decode('utf-8')
         command = command.upper()
         if command not in self._commands:
